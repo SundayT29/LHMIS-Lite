@@ -1,8 +1,8 @@
 # LHMIS mobile app
 
-An Android app for registering newcomers without a connection. People are
-captured on the phone and sent to the LHMIS website only when the collector
-taps **Sync**.
+An Android app, built with Flutter, for registering newcomers without a
+connection. People are captured on the phone and sent to the LHMIS website
+only when the collector taps **Sync**.
 
 ## How it works
 
@@ -12,7 +12,7 @@ taps **Sync**.
   signing in, or when an administrator ends them.
 - **Add newcomer** opens the form, with the same fields, sections and
   required fields as the website, and a camera photo. The photo is made small
-  on the phone (longest side 1000 pixels, JPEG), as the website does.
+  on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.
   - **Save as draft** keeps whatever was typed. Drafts are never sent.
   - **Save** checks the form and marks the record **Ready**.
 - **Sync** sends the Ready records, then their photos. Each record gets its own
@@ -26,13 +26,23 @@ taps **Sync**.
 ### Protecting the data
 
 - The records are kept in an encrypted database (SQLCipher); its key is in the
-  phone's protected storage.
+  phone's protected storage (Android Keystore).
 - The app locks with the phone's fingerprint, face or PIN when opened and after
   two minutes away. Without a screen lock on the phone the app shows a warning.
 - Signing out deletes everything the app holds. If the account is deactivated,
   or may no longer use the app, the next sync deletes everything too.
 - If another person signs in on the same phone, the first person's unsent
   records are deleted (after a warning).
+- Android backups of the app's data are switched off.
+
+## Code
+
+| Folder | What is there |
+| --- | --- |
+| `lib/models/member.dart` | Record states, the form's fields and the rules for Ready |
+| `lib/services/` | The server API, sign-in, the encrypted database, photos, sync |
+| `lib/ui/` | The screens: sign-in, home, newcomer form, settings, app lock |
+| `test/` | Tests for the record rules and the sync logic |
 
 ## Server side
 
@@ -45,51 +55,47 @@ app uses these endpoints (see `LHMIS/backend/app/api/routers/auth.py` and
 | `POST /api/v1/auth/app/login` | Sign in; returns an access token and a renewal token |
 | `POST /api/v1/auth/app/refresh` | New access token; a 401 says why the session ended (`reason`) |
 | `POST /api/v1/auth/app/logout` | End the session |
+| `GET /api/v1/codesets/`, `GET /api/v1/neighbourhoods/` | The pick-lists |
 | `POST /api/v1/sync/members` | Up to 100 people, each checked and saved on its own |
 | `POST /api/v1/sync/members/{id}/photo` | A person's photo |
 
 ## Developing
 
-Needs Node 22, the Android SDK with an emulator (Android Studio), and JDK 17.
-The LHMIS project must sit next to this folder (`../LHMIS`), with its
-frontend packages installed, for `npm run api:types`.
+Needs Flutter 3.41 or later, and the Android SDK with an emulator (Android Studio).
 
 ```powershell
-npm install
-npm run api:types      # after the API changes; reads ../LHMIS/frontend/openapi.json
-npm test
-npm run typecheck
-npm run lint
+flutter pub get
+flutter analyze
+flutter test
 ```
 
-To run on the emulator against a backend on this PC:
+To run on the emulator against a backend on this PC (the emulator calls this
+PC `10.0.2.2`; development builds allow plain HTTP):
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-$env:EXPO_PUBLIC_API_URL = 'http://10.0.2.2:8000'   # the emulator's name for this PC
-npx expo run:android
+flutter run --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
-Without `EXPO_PUBLIC_API_URL` the app talks to `https://lhmis.fastapicloud.dev`
-(set in `app.json`, `extra.apiUrl`). On a real phone on the same Wi-Fi, use the
-PC's address instead, for example `http://192.168.1.20:8000`.
-
-The app uses native modules (encrypted database, camera, fingerprint), so it
-runs as a development build, not in Expo Go.
+Without `API_URL` the app talks to `https://lhmis.fastapicloud.dev`
+(`lib/config.dart`). On a real phone on the same Wi-Fi, use the PC's address,
+for example `http://192.168.1.20:8000`.
 
 ## Building the install file
 
-With a free Expo account (`npx eas-cli@latest login` once):
-
 ```powershell
-npx eas-cli@latest build --platform android --profile preview
+flutter build apk --release
 ```
 
-This builds an APK in the cloud and gives a link to download it. Share the
-link with the collectors and install it on their phones (Android asks to allow
-installing from that source). `production` builds the bundle for the Play
-Store, if the app is ever published there.
+The file is `build\app\outputs\flutter-apk\app-release.apk`. Copy it to the
+collectors' phones (or share a download link) and install it; Android asks to
+allow installing from that source.
 
-Before the first release, check `android.package` in `app.json`
-(`com.lighthouse.lhmis`): it cannot change once the app is installed on phones.
+Before the first real release:
+
+- **Signing:** release builds are signed with the debug key for now
+  (`android/app/build.gradle.kts`). Create an upload key and sign with it, and
+  keep the key safe: updates must be signed with the same key.
+- **App id:** `com.lighthouse.lhmis` cannot change once the app is on phones.
+- **Version:** raise `version` in `pubspec.yaml` (the number after `+`) for
+  every build given to phones.
+- The app icon is generated from `assets/` with `dart run flutter_launcher_icons`.

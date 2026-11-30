@@ -1,0 +1,45 @@
+name: lhmis
+description: "LHMIS: register newcomers offline"
+publish_to: 'none'
+
+# versionName+versionCode on Android. Raise the number after + for every build given to phones.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  connectivity_plus: ^7.3.2
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  http: ^1.6.0
+  http_parser: ^4.1.2
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  local_auth: ^3.0.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  sqflite_sqlcipher: ^3.4.1
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon.png
+    - assets/android-icon-foreground.png
+
+# The app icon: the website's lighthouse on maroon. Regenerate with `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon.png
+  adaptive_icon_background: "#8B2A22"
+  adaptive_icon_foreground: assets/android-icon-foreground.png
+  min_sdk_android: 24
