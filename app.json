@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "LHMIS",
+    "slug": "lhmis",
+    "scheme": "lhmis",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.lighthouse.lhmis",
+      "adaptiveIcon": {
+        "backgroundColor": "#8B2A22",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "LHMIS uses the camera to take photos of the people you register.",
+          "microphonePermission": false,
+          "photosPermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "LHMIS uses Face ID to keep the records on this phone private."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#8B2A22"
+        }
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "apiUrl": "https://lhmis.fastapicloud.dev"
+    }
+  }
+}
