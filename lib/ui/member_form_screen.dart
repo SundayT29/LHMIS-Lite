@@ -281,10 +281,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               title: 'Personal',
               children: [
                 code('title'),
-                code('gender'),
                 text('first_name', capitalization: TextCapitalization.words),
                 text('surname', capitalization: TextCapitalization.words),
                 text('other_name', capitalization: TextCapitalization.words),
+                code('gender'),
                 code('relationship_status'),
                 code('age_group'),
                 DateField(
