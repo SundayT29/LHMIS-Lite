@@ -29,21 +29,50 @@ class ServerError implements Exception {
 
 /// The person signed in on the app.
 class AppUser {
-  const AppUser({required this.email, required this.firstName, required this.lastName, required this.role});
+  const AppUser({
+    required this.id,
+    required this.email,
+    required this.firstName,
+    required this.lastName,
+    required this.role,
+    this.mustChangePassword = false,
+  });
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
+    id: json['id'] as String? ?? '',
     email: json['email'] as String,
     firstName: json['first_name'] as String,
     lastName: json['last_name'] as String,
     role: json['role'] as String,
+    mustChangePassword: json['must_change_password'] == true,
   );
 
+  final String id;
   final String email;
   final String firstName;
   final String lastName;
   final String role;
 
-  Map<String, dynamic> toJson() => {'email': email, 'first_name': firstName, 'last_name': lastName, 'role': role};
+  /// A temporary password (new account, or reset by an administrator): the
+  /// person must choose their own before doing anything else.
+  final bool mustChangePassword;
+
+  AppUser withPasswordChanged() => AppUser(
+    id: id,
+    email: email,
+    firstName: firstName,
+    lastName: lastName,
+    role: role,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'first_name': firstName,
+    'last_name': lastName,
+    'role': role,
+    'must_change_password': mustChangePassword,
+  };
 }
 
 class ApiResponse {
@@ -109,6 +138,9 @@ class Api {
 
   Future<ApiResponse> post(String path, Object? body, {String? token}) =>
       _send(() => _client.post(url(path), headers: _headers(token), body: jsonEncode(body)));
+
+  Future<ApiResponse> patch(String path, Object? body, {String? token}) =>
+      _send(() => _client.patch(url(path), headers: _headers(token), body: jsonEncode(body)));
 
   /// Send a file as multipart form data, in the field "file".
   Future<ApiResponse> upload(String path, File file, {required String token}) => _send(() async {

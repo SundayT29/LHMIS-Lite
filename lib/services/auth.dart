@@ -95,6 +95,21 @@ class Auth {
     return _renewing ??= _renew().whenComplete(() => _renewing = null);
   }
 
+  /// Choose your own password in place of a temporary one (or change it).
+  /// Returns the person with the flag cleared; throws ServerError with the
+  /// server's reason (e.g. the current password is wrong) or OfflineError.
+  Future<AppUser> changePassword(AppUser user, String current, String chosen) async {
+    final response = await _api.patch(
+      '/users/${user.id}/password',
+      {'current_password': current, 'new_password': chosen},
+      token: await accessToken(),
+    );
+    if (!response.ok) throw ServerError(response.message('The password could not be changed.'), response.status);
+    final changed = user.withPasswordChanged();
+    await _storage.write(key: _userKey, value: jsonEncode(changed.toJson()));
+    return changed;
+  }
+
   /// Sign out on this phone (and on the server, if it can be reached).
   Future<void> signOut() async {
     final renewal = await _storage.read(key: _renewalKey);

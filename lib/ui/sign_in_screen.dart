@@ -79,7 +79,12 @@ class _SignInScreenState extends State<SignInScreen> {
         }
         await app.store.deleteRecordsOfOthers(person.email);
       }
-      await app.tryRefreshReference(); // the pick-lists for working offline
+      if (person.mustChangePassword) {
+        // A temporary password: the next screen asks for their own (the pick-lists come after).
+        app.temporaryPassword = _password.text;
+      } else {
+        await app.tryRefreshReference(); // the pick-lists for working offline
+      }
       app.signedIn(person);
       await app.reload();
       if (mounted && widget.again) Navigator.pop(context);
@@ -156,7 +161,8 @@ class _SignInScreenState extends State<SignInScreen> {
           const SizedBox(height: 16),
           const Text(
             'Use your LHMIS website account. Signing in needs a connection; after that the app works offline. '
-            'If your password was reset, choose a new one on the website first.',
+            'New here, or was your password reset? Sign in with the temporary password you were given, '
+            'then choose your own.',
             style: TextStyle(fontSize: 13, color: Brand.stone500, height: 1.45),
           ),
         ],

@@ -9,7 +9,9 @@ connection. People are captured on the phone; once a record is submitted
 - **Sign in** once with an LHMIS website account (super admin, admin or user;
   viewers cannot use the app). Signing in needs a connection; after that the
   app works offline. App sessions end after 30 days unused, or 90 days after
-  signing in, or when an administrator ends them.
+  signing in, or when an administrator ends them. Someone with a temporary
+  password (a new account, or one an administrator reset) signs in with it and
+  must choose their own password before using the app.
 - **Add newcomer** opens the form, with the same fields, sections and
   required fields as the website, and a camera photo. The photo is made small
   on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.

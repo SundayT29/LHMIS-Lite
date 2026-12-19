@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'ui/choose_password_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/lock_gate.dart';
 import 'ui/sign_in_screen.dart';
@@ -29,6 +30,8 @@ class LhmisApp extends StatelessWidget {
           ? const _Loading()
           : app.user == null
           ? const SignInScreen()
+          : app.user!.mustChangePassword
+          ? const ChoosePasswordScreen() // a temporary password: choose your own first
           : const HomeScreen(),
     );
   }

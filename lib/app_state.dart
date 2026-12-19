@@ -61,6 +61,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The temporary password just typed at sign-in, kept in memory only, so
+  /// the person is not asked for it twice when choosing their own.
+  String? temporaryPassword;
+
+  void passwordChanged(AppUser person) {
+    user = person;
+    temporaryPassword = null;
+    notifyListeners();
+  }
+
   void sessionEnded() {
     sessionActive = false;
     notifyListeners();
@@ -95,7 +105,7 @@ class AppState extends ChangeNotifier {
   /// when the connection comes back and when the app is opened. Drafts are
   /// never sent. Without a connection it simply waits for the next chance.
   Future<void> sendSubmitted() async {
-    if (syncing || user == null || !sessionActive) return;
+    if (syncing || user == null || !sessionActive || user!.mustChangePassword) return;
     if (!records.any((r) => r.state == RecordState.ready || r.state == RecordState.photoWaiting)) return;
     try {
       final summary = await sync();
