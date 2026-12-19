@@ -1,8 +1,8 @@
 # LHMIS mobile app
 
 An Android app, built with Flutter, for registering newcomers without a
-connection. People are captured on the phone and sent to the LHMIS website
-only when the collector taps **Sync**.
+connection. People are captured on the phone; once a record is submitted
+(complete) it is sent to the LHMIS website by itself whenever the phone is online.
 
 ## How it works
 
@@ -14,8 +14,11 @@ only when the collector taps **Sync**.
   required fields as the website, and a camera photo. The photo is made small
   on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.
   - **Save as draft** keeps whatever was typed. Drafts are never sent.
-  - **Save** checks the form and marks the record **Ready**.
-- **Sync** sends the Ready records, then their photos. Each record gets its own
+  - **Submit** checks the form is complete and sends the record: straight
+    away if the phone is online, otherwise as soon as the connection comes
+    back or the app is next opened (sending happens while the app is open).
+- Sending (automatic, or **Send now** on the home screen to retry) sends the
+  submitted records, then their photos. Each record gets its own
   answer: sent records leave the phone (their names stay on the **Sent** tab
   for 30 days); a record the website refuses stays as **Needs fixing**, with
   the reason. Sending again after a lost reply never creates a second person,

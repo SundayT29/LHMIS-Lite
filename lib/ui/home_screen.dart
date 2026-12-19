@@ -19,7 +19,7 @@ const _order = [RecordState.needsFixing, RecordState.ready, RecordState.draft, R
 
 ({String label, Tone tone}) _badge(RecordState state) => switch (state) {
   RecordState.needsFixing => (label: 'Needs fixing', tone: Tone.error),
-  RecordState.ready => (label: 'Ready', tone: Tone.info),
+  RecordState.ready => (label: 'Submitted, waiting to send', tone: Tone.info),
   RecordState.draft => (label: 'Draft', tone: Tone.neutral),
   RecordState.photoWaiting => (label: 'Photo to send', tone: Tone.warn),
 };
@@ -46,7 +46,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _online = true;
   bool _showSent = false;
   StreamSubscription<List<ConnectivityResult>>? _network;
@@ -54,16 +54,29 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Connectivity().checkConnectivity().then(_onNetwork);
     _network = Connectivity().onConnectivityChanged.listen(_onNetwork);
+    // Anything submitted while the app was closed goes as soon as it opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) => AppScope.read(context).sendSubmitted());
   }
 
   void _onNetwork(List<ConnectivityResult> results) {
-    if (mounted) setState(() => _online = !results.every((result) => result == ConnectivityResult.none));
+    if (!mounted) return;
+    final online = !results.every((result) => result == ConnectivityResult.none);
+    final cameBack = online && !_online;
+    setState(() => _online = online);
+    if (cameBack) AppScope.read(context).sendSubmitted(); // the connection is back: send what was submitted
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) AppScope.read(context).sendSubmitted();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _network?.cancel();
     super.dispose();
   }
@@ -260,23 +273,24 @@ class _SyncCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          '$toSend ready to send · $drafts draft${drafts == 1 ? '' : 's'}',
+          '$toSend waiting to send · $drafts draft${drafts == 1 ? '' : 's'}',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.stone900),
         ),
         const SizedBox(height: 12),
         Tooltip(
-          message: 'Sends the ready records to the website. Drafts stay on the phone.',
+          message: 'Submitted records send themselves when online; this sends them now. Drafts stay on the phone.',
           child: OutlinedButton.icon(
             onPressed: online && !syncing ? onSync : null,
             icon: syncing
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.cloud_upload_outlined),
-            label: Text(syncing ? 'Syncing…' : (toSend > 0 ? 'Sync $toSend ready' : 'Sync')),
+            label: Text(syncing ? 'Sending…' : (toSend > 0 ? 'Send $toSend now' : 'Sync')),
           ),
         ),
         if (!online) ...[
           const SizedBox(height: 6),
-          const Text('Connect to the internet to sync.', style: TextStyle(color: Brand.stone500, fontSize: 13)),
+          const Text('Offline: submitted records will be sent when the connection is back.',
+              style: TextStyle(color: Brand.stone500, fontSize: 13)),
         ],
       ],
     ),

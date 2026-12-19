@@ -23,6 +23,7 @@ class LhmisApp extends StatelessWidget {
       title: 'LHMIS',
       theme: buildTheme(),
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: app.messenger,
       builder: (context, child) => LockGate(child: child!),
       home: !app.loaded
           ? const _Loading()

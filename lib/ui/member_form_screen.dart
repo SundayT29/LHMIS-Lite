@@ -105,14 +105,18 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     }
     if (!mounted) return;
     setState(() => _changed = false);
+    // A submitted record is complete: send it now if the phone is online (otherwise it goes
+    // as soon as the connection is back). It runs in the background; the form does not wait.
+    if (state == RecordState.ready) app.sendSubmitted();
 
     if (state == RecordState.ready && _isNew) {
       final another = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text('Saved'),
-          content: Text('${displayName(record.values)} is ready to send. Tap Sync when you are online.'),
+          title: const Text('Submitted'),
+          content: Text('${displayName(record.values)} is sent to the website now if you are online, '
+              'otherwise as soon as you are.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Done')),
             TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Add another')),
@@ -238,7 +242,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
             if (_errors.isNotEmpty) ...[
               InfoBanner(
                 tone: Tone.error,
-                title: 'Not ready yet',
+                title: 'Not complete yet',
                 message:
                     'Fix the ${_errors.length} highlighted field${_errors.length == 1 ? '' : 's'}, '
                     'or save as a draft to finish later.',
@@ -388,11 +392,11 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Tooltip(
-                    message: 'Checks the record and marks it ready to send at the next sync.',
+                    message: 'Checks the record is complete and sends it to the website (now, or when online).',
                     child: FilledButton.icon(
                       onPressed: _saving ? null : () => _save(RecordState.ready),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Save'),
+                      icon: const Icon(Icons.send),
+                      label: const Text('Submit'),
                     ),
                   ),
                 ),

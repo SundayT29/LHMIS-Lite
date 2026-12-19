@@ -1,7 +1,7 @@
 /// What the screens share: who is signed in, the records on the phone, and the pick-lists.
 library;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'models/member.dart';
 import 'services/api.dart';
@@ -85,7 +85,37 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Send the ready records. Throws SignedOutError when the person must sign in again.
+  /// Shows short messages at the bottom of whichever screen is open.
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void _say(String message) =>
+      messenger.currentState?.showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 4)));
+
+  /// Send what was submitted, quietly, when the phone can: right after Submit,
+  /// when the connection comes back and when the app is opened. Drafts are
+  /// never sent. Without a connection it simply waits for the next chance.
+  Future<void> sendSubmitted() async {
+    if (syncing || user == null || !sessionActive) return;
+    if (!records.any((r) => r.state == RecordState.ready || r.state == RecordState.photoWaiting)) return;
+    try {
+      final summary = await sync();
+      final parts = [
+        if (summary.sent > 0) '${summary.sent} sent to the website',
+        if (summary.needsFixing > 0) '${summary.needsFixing} need fixing',
+      ];
+      if (parts.isNotEmpty) _say(parts.join(' · '));
+    } on SignedOutError catch (error) {
+      if (error.removesData) {
+        await leave(wipe: true);
+        _say('${error.message} The records on this phone have been removed.');
+      } else {
+        sessionEnded();
+        _say('Sign in again to send what you submitted. It is kept on the phone.');
+      }
+    }
+  }
+
+  /// Send the submitted records. Throws SignedOutError when the person must sign in again.
   Future<SyncSummary> sync() async {
     syncing = true;
     notifyListeners();
