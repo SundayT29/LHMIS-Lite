@@ -87,19 +87,29 @@ for example `http://192.168.1.20:8000`.
 
 ## Building the install file
 
+Once, create the signing key (it is saved in `..\LHMIS-Mobile-key\`, outside
+the project, so it is never uploaded):
+
 ```powershell
-flutter build apk --release
+.\create-signing-key.ps1
 ```
 
-The file is `build\app\outputs\flutter-apk\app-release.apk`. Copy it to the
-collectors' phones (or share a download link) and install it; Android asks to
-allow installing from that source.
+Keep the key file and its password safe, with a copy off this PC: every update
+must be signed with the same key, or phones refuse to install it.
 
-Before the first real release:
+Then, for each release:
 
-- **Signing:** release builds are signed with the debug key for now
-  (`android/app/build.gradle.kts`). Create an upload key and sign with it, and
-  keep the key safe: updates must be signed with the same key.
+```powershell
+.\build-release.ps1
+```
+
+It asks for the key's password, builds, checks the APK is signed with the
+release key and saves it as `release\lhmis-<version>.apk`. Share that file
+with the collectors (WhatsApp, Drive, USB); Android asks to allow installing
+from that source, and Play Protect may warn that the app is unknown.
+
+Before each release:
+
 - **App id:** `com.lighthouse.lhmis` cannot change once the app is on phones.
 - **Version:** raise `version` in `pubspec.yaml` (the number after `+`) for
   every build given to phones.

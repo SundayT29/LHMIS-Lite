@@ -31,11 +31,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // The release key lives outside the project (see create-signing-key.ps1); build-release.ps1
+    // asks for its password and passes both in here. Without them a release build is signed
+    // with the debug key, which is only for testing: phones will not accept it as an update.
+    val releaseKey = System.getenv("LHMIS_KEYSTORE")
+    val releaseKeyPassword = System.getenv("LHMIS_KEYSTORE_PASSWORD")
+    signingConfigs {
+        if (releaseKey != null && releaseKeyPassword != null) {
+            create("release") {
+                storeFile = file(releaseKey)
+                storePassword = releaseKeyPassword
+                keyAlias = "lhmis"
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }
