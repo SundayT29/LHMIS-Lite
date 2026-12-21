@@ -51,7 +51,7 @@ connection. People are captured on the phone; once a record is submitted
 
 ## Server side
 
-The server is the LHMIS project (`../LHMIS`, GitHub `SundayT29/LHMIS`). The
+The server is the LHMIS project (`../web`, GitHub `SundayT29/LHMIS`). The
 app uses these endpoints (see `LHMIS/backend/app/api/routers/auth.py` and
 `sync.py`):
 
@@ -87,7 +87,7 @@ for example `http://192.168.1.20:8000`.
 
 ## Building the install file
 
-Once, create the signing key (it is saved in `..\LHMIS-Mobile-key\`, outside
+Once, create the signing key (it is saved in `..\signing-key\`, outside
 the project, so it is never uploaded):
 
 ```powershell

@@ -6,7 +6,7 @@
 # version in pubspec.yaml (e.g. 1.0.1+2) before building an update.
 
 $ErrorActionPreference = 'Stop'
-$key = Join-Path (Split-Path $PSScriptRoot -Parent) 'LHMIS-Mobile-key\lhmis-release.jks'
+$key = Join-Path (Split-Path $PSScriptRoot -Parent) 'signing-key\lhmis-release.jks'
 if (-not (Test-Path $key)) { throw "No signing key at $key. Run .\create-signing-key.ps1 first (once)." }
 
 $secure = Read-Host 'Signing key password' -AsSecureString

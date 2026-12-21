@@ -8,7 +8,7 @@
 # outside the project folder so it can never be uploaded to GitHub.
 
 $ErrorActionPreference = 'Stop'
-$folder = Join-Path (Split-Path $PSScriptRoot -Parent) 'LHMIS-Mobile-key'
+$folder = Join-Path (Split-Path $PSScriptRoot -Parent) 'signing-key'
 $key = Join-Path $folder 'lhmis-release.jks'
 
 if (Test-Path $key) {
