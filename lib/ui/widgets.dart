@@ -200,6 +200,9 @@ class SelectField extends StatelessWidget {
   final String? clearLabel;
 
   Future<void> _open(BuildContext context) async {
+    // Leave the text box being typed in, so the keyboard does not pop back up
+    // over the form when the list closes.
+    FocusManager.instance.primaryFocus?.unfocus();
     final chosen = await Navigator.of(context).push<_Choice>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -330,6 +333,7 @@ class DateField extends StatelessWidget {
   final String? hint;
 
   Future<void> _pick(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus(); // keep the keyboard from popping back up
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,

@@ -50,6 +50,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool _online = true;
   bool _showSent = false;
   StreamSubscription<List<ConnectivityResult>>? _network;
+  Timer? _retry;
+  final List<Timer> _afterReconnect = [];
 
   @override
   void initState() {
@@ -57,6 +59,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     Connectivity().checkConnectivity().then(_onNetwork);
     _network = Connectivity().onConnectivityChanged.listen(_onNetwork);
+    // A send can fail on a weak or just-returned connection; while anything
+    // submitted is still waiting, try again every minute.
+    _retry = Timer.periodic(const Duration(minutes: 1), (_) => _send());
     // Anything submitted while the app was closed goes as soon as it opens.
     WidgetsBinding.instance.addPostFrameCallback((_) => AppScope.read(context).sendSubmitted());
   }
@@ -66,7 +71,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final online = !results.every((result) => result == ConnectivityResult.none);
     final cameBack = online && !_online;
     setState(() => _online = online);
-    if (cameBack) AppScope.read(context).sendSubmitted(); // the connection is back: send what was submitted
+    if (cameBack) {
+      // The connection is back: send what was submitted. Android reports the
+      // network a moment before it can be used, so try again shortly after too.
+      for (final timer in _afterReconnect) {
+        timer.cancel();
+      }
+      _afterReconnect
+        ..clear()
+        ..addAll([for (final seconds in [3, 15]) Timer(Duration(seconds: seconds), _send)]);
+      _send();
+    }
+  }
+
+  void _send() {
+    if (mounted && _online) AppScope.read(context).sendSubmitted();
   }
 
   @override
@@ -78,6 +97,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _network?.cancel();
+    _retry?.cancel();
+    for (final timer in _afterReconnect) {
+      timer.cancel();
+    }
     super.dispose();
   }
 
