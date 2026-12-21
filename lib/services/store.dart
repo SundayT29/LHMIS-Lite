@@ -27,7 +27,7 @@ class Store {
   final FlutterSecureStorage _storage;
   static const _keyName = 'lhmis.database-key';
   // The Sent list is kept this long, so a collector can see what went through.
-  static const _sentKept = Duration(days: 30);
+  static const _sentKept = Duration(days: 90);
 
   Future<Database>? _opening;
 

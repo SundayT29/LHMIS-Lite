@@ -22,7 +22,7 @@ connection. People are captured on the phone; once a record is submitted
 - Sending (automatic, or **Send now** on the home screen to retry) sends the
   submitted records, then their photos. Each record gets its own
   answer: sent records leave the phone (their names stay on the **Sent** tab
-  for 30 days); a record the website refuses stays as **Needs fixing**, with
+  for 90 days); a record the website refuses stays as **Needs fixing**, with
   the reason. Sending again after a lost reply never creates a second person,
   because each record keeps the id made on the phone.
 - The pick-lists (titles, age groups, neighbourhoods…) are downloaded at

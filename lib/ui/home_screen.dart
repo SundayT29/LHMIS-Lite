@@ -232,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             if (waiting.isEmpty) const _Empty('No one waiting. Tap Add newcomer to register someone.'),
             for (final record in waiting) _RecordTile(record: record, onTap: () => _open(record)),
           ] else ...[
-            if (app.sent.isEmpty) const _Empty('People you send appear here for 30 days.'),
+            if (app.sent.isEmpty) const _Empty('People you send appear here for 90 days.'),
             for (final entry in app.sent)
               Card(
                 elevation: 0,
