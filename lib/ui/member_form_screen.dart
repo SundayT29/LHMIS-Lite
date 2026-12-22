@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart' show ImageSource;
 import 'package:uuid/uuid.dart';
 
 import '../app_state.dart';
@@ -43,21 +44,27 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     _errors = Map.of(_errors)..remove(field);
   });
 
-  Future<void> _takePhoto() async {
+  void _photoProblem(String message) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
     try {
-      final taken = await takePhoto();
+      final taken = await pickPhoto(source);
       if (taken == null) return;
       setState(() {
         _newPhotos.add(taken);
         _photo = taken;
         _changed = true;
       });
+    } on UnusablePicture {
+      _photoProblem('That file cannot be used as a photo. Choose another picture.');
     } on Exception {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('The photo could not be taken. Check the camera permission and try again.')),
-        );
-      }
+      _photoProblem(
+        source == ImageSource.camera
+            ? 'The photo could not be taken. Check the camera permission and try again.'
+            : 'The photo could not be opened. Try again, or choose another picture.',
+      );
     }
   }
 
@@ -263,9 +270,15 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: _takePhoto,
+                        onPressed: () => _pickPhoto(ImageSource.camera),
                         icon: const Icon(Icons.photo_camera_outlined),
                         label: Text(_photo == null ? 'Take photo' : 'Retake photo'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => _pickPhoto(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: const Text('Choose photo'),
                       ),
                       if (_photo != null)
                         TextButton(

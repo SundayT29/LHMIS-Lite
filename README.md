@@ -13,8 +13,8 @@ connection. People are captured on the phone; once a record is submitted
   password (a new account, or one an administrator reset) signs in with it and
   must choose their own password before using the app.
 - **Add newcomer** opens the form, with the same fields, sections and
-  required fields as the website, and a camera photo. The photo is made small
-  on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.
+  required fields as the website, and a photo from the camera or the gallery.
+  The photo is made small on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.
   - **Save as draft** keeps whatever was typed. Drafts are never sent.
   - **Submit** checks the form is complete and sends the record: straight
     away if the phone is online, otherwise as soon as the connection comes

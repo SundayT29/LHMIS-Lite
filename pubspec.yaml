@@ -3,7 +3,7 @@ description: "LHMIS: register newcomers offline"
 publish_to: 'none'
 
 # versionName+versionCode on Android. Raise the number after + for every build given to phones.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.11.5

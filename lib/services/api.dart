@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import '../config.dart';
+import 'photos.dart' show imageTypeOf;
 
 /// No connection, or the server could not be reached.
 class OfflineError implements Exception {
@@ -144,10 +145,18 @@ class Api {
 
   /// Send a file as multipart form data, in the field "file".
   Future<ApiResponse> upload(String path, File file, {required String token}) => _send(() async {
+    final bytes = await file.readAsBytes();
     final request = http.MultipartRequest('POST', url(path))
       ..headers['Authorization'] = 'Bearer $token'
       ..headers['Accept'] = 'application/json'
-      ..files.add(await http.MultipartFile.fromPath('file', file.path, contentType: MediaType('image', 'jpeg')));
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: file.uri.pathSegments.last,
+          contentType: MediaType.parse(imageTypeOf(bytes) ?? 'image/jpeg'),
+        ),
+      );
     return http.Response.fromStream(await _client.send(request));
   });
 }

@@ -3,4 +3,4 @@
 /// name for this PC).
 const String apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://lhmis.fastapicloud.dev');
 
-const String appVersion = '1.0.0';
+const String appVersion = '1.0.1';
