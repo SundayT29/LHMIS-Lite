@@ -107,15 +107,15 @@ class _SignInScreenState extends State<SignInScreen> {
           if (!widget.again) ...[
             Center(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset('assets/icon.png', width: 88, height: 88, excludeFromSemantics: true),
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset('assets/logo.webp', width: 240, semanticLabel: 'The LightHOUSE'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
             const Text(
               'LHMIS',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.maroonDark),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.primaryDark),
             ),
             const SizedBox(height: 4),
             const Text(

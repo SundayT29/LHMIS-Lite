@@ -342,11 +342,11 @@ class _RecordTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: CircleAvatar(
           radius: 24,
-          backgroundColor: Brand.maroonLight,
+          backgroundColor: Brand.primaryLight,
           foregroundImage: record.photo == null ? null : FileImage(File(record.photo!)),
           child: Text(
             initials.isEmpty ? '?' : initials,
-            style: const TextStyle(color: Brand.maroonDark, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: Brand.primaryDark, fontWeight: FontWeight.w700),
           ),
         ),
         title: Text(displayName(values), maxLines: 1, overflow: TextOverflow.ellipsis),

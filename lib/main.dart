@@ -42,7 +42,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-    backgroundColor: Brand.maroon,
+    backgroundColor: Brand.primary,
     body: Center(child: CircularProgressIndicator(color: Colors.white)),
   );
 }

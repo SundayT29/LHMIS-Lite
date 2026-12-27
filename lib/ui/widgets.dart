@@ -28,7 +28,7 @@ class SectionCard extends StatelessWidget {
           header: true,
           child: Text(
             title.toUpperCase(),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.maroonDark, letterSpacing: 0.6),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.primaryDark, letterSpacing: 0.6),
           ),
         ),
         for (final child in children) ...[const SizedBox(height: 16), child],
@@ -114,7 +114,7 @@ class FieldLabel extends StatelessWidget {
     child: Text.rich(
       TextSpan(
         text: label,
-        children: [if (required) const TextSpan(text: ' *', style: TextStyle(color: Brand.maroon))],
+        children: [if (required) const TextSpan(text: ' *', style: TextStyle(color: Brand.primary))],
       ),
       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Brand.stone700),
     ),
@@ -299,7 +299,7 @@ class _OptionListState extends State<_OptionList> {
                   ListTile(
                     title: Text(option.label),
                     selected: option.value == widget.value,
-                    trailing: option.value == widget.value ? const Icon(Icons.check, color: Brand.maroon) : null,
+                    trailing: option.value == widget.value ? const Icon(Icons.check, color: Brand.primary) : null,
                     onTap: () => Navigator.pop(context, _Choice(option.value)),
                   ),
               ],

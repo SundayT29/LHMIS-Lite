@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// The website's colours: brand maroon on a warm neutral (stone) base.
+/// The website's colours: The LightHOUSE red on a warm neutral (stone) base.
 abstract final class Brand {
-  static const maroon = Color(0xFF8B2A22);
-  static const maroonDark = Color(0xFF6F221B);
-  static const maroonLight = Color(0xFFF8ECE9);
+  static const primary = Color(0xFF9B2015);
+  static const primaryDark = Color(0xFF7C1A11);
+  static const primaryLight = Color(0xFFF8ECE9);
   static const stone50 = Color(0xFFFAFAF9);
   static const stone200 = Color(0xFFE7E5E4);
   static const stone300 = Color(0xFFD6D3D1);
@@ -23,8 +23,8 @@ abstract final class Brand {
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: Brand.maroon,
-    primary: Brand.maroon,
+    seedColor: Brand.primary,
+    primary: Brand.primary,
     onPrimary: Colors.white,
     surface: Colors.white,
     error: Brand.red,
@@ -37,7 +37,7 @@ ThemeData buildTheme() {
     colorScheme: scheme,
     scaffoldBackgroundColor: Brand.stone50,
     appBarTheme: const AppBarTheme(
-      backgroundColor: Brand.maroon,
+      backgroundColor: Brand.primary,
       foregroundColor: Colors.white,
       titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
     ),
@@ -46,7 +46,7 @@ ThemeData buildTheme() {
       fillColor: Colors.white,
       border: border,
       enabledBorder: border,
-      focusedBorder: border.copyWith(borderSide: const BorderSide(color: Brand.maroon, width: 2)),
+      focusedBorder: border.copyWith(borderSide: const BorderSide(color: Brand.primary, width: 2)),
       errorBorder: border.copyWith(borderSide: const BorderSide(color: Brand.red)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     ),

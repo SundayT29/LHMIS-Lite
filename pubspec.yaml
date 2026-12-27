@@ -3,7 +3,7 @@ description: "LHMIS: register newcomers offline"
 publish_to: 'none'
 
 # versionName+versionCode on Android. Raise the number after + for every build given to phones.
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.11.5
@@ -32,14 +32,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/icon.png
-    - assets/android-icon-foreground.png
+    - assets/logo.webp
 
-# The app icon: the website's lighthouse on maroon. Regenerate with `dart run flutter_launcher_icons`.
+# The app icon: the dove and globe of The LightHOUSE logo, on black. Regenerate with `dart run flutter_launcher_icons`.
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: assets/icon.png
-  adaptive_icon_background: "#8B2A22"
+  adaptive_icon_background: "#000000"
   adaptive_icon_foreground: assets/android-icon-foreground.png
   min_sdk_android: 24

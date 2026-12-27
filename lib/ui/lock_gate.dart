@@ -95,26 +95,30 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
       if (_locked)
         Positioned.fill(
           child: Material(
-            color: Brand.maroon,
+            color: Brand.primary,
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset('assets/android-icon-foreground.png', width: 140, excludeFromSemantics: true),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset('assets/logo.webp', width: 240, semanticLabel: 'The LightHOUSE'),
+                    ),
+                    const SizedBox(height: 24),
                     const Text(
                       'LHMIS is locked',
                       style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
                     ),
                     if (_message != null) ...[
                       const SizedBox(height: 8),
-                      Text(_message!, style: const TextStyle(color: Brand.maroonLight, fontSize: 15)),
+                      Text(_message!, style: const TextStyle(color: Brand.primaryLight, fontSize: 15)),
                     ],
                     const SizedBox(height: 24),
                     if (_secured)
                       FilledButton.icon(
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.maroon),
+                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.primary),
                         onPressed: _unlock,
                         icon: const Icon(Icons.lock_open),
                         label: const Text('Unlock'),
