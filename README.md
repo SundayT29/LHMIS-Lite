@@ -16,6 +16,8 @@ connection. People are captured on the phone; once a record is submitted
   required fields as the website, and a photo from the camera or the gallery.
   The photo is made small on the phone (longest side 1000 pixels, JPEG quality 80), as the website does.
   The form ends with an optional prayer request.
+  - What is typed is kept on the phone automatically, as a draft, so nothing is
+    lost if the phone closes the app (for example while the camera is open).
   - **Save as draft** keeps whatever was typed. Drafts are never sent.
   - **Submit** checks the form is complete and sends the record: straight
     away if the phone is online, otherwise as soon as the connection comes

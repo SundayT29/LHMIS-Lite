@@ -115,6 +115,11 @@ class Store {
     );
   }
 
+  /// Remove a record but not its photo file.
+  Future<void> remove(String id) async {
+    await (await _db).delete('records', where: 'id = ?', whereArgs: [id]);
+  }
+
   /// Remove a record and its photo from the phone.
   Future<void> delete(LocalRecord record) async {
     await (await _db).delete('records', where: 'id = ?', whereArgs: [record.id]);
@@ -178,6 +183,25 @@ class Store {
       await txn.delete('reference');
     });
     await deleteAllPhotos();
+  }
+
+  /// Note which record a photo is being picked for. If the phone closes the app
+  /// while the camera is open, the photo can be given to it at the next start.
+  Future<void> setPhotoFor(String? recordId) async {
+    final db = await _db;
+    if (recordId == null) {
+      await db.delete('reference', where: 'key = ?', whereArgs: ['photo-for']);
+    } else {
+      await db.insert('reference', {
+        'key': 'photo-for',
+        'json': jsonEncode(recordId),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+  }
+
+  Future<String?> photoFor() async {
+    final rows = await (await _db).query('reference', where: 'key = ?', whereArgs: ['photo-for']);
+    return rows.isEmpty ? null : jsonDecode(rows.first['json'] as String) as String;
   }
 
   Future<Reference> reference() async {

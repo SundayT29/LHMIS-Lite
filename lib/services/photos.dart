@@ -46,7 +46,17 @@ Future<String?> pickPhoto(ImageSource source) async {
     maxHeight: _maxSide,
     imageQuality: _quality,
   );
-  if (picture == null) return null;
+  return picture == null ? null : _keep(picture);
+}
+
+/// A photo picked just before the phone closed the app to free memory (Android
+/// keeps it for the next start), or null.
+Future<String?> recoverLostPhoto() async {
+  final lost = await ImagePicker().retrieveLostData();
+  return lost.file == null ? null : _keep(lost.file!);
+}
+
+Future<String> _keep(XFile picture) async {
   if (imageTypeOf(await File(picture.path).readAsBytes()) == null) {
     await deletePhoto(picture.path);
     throw UnusablePicture();

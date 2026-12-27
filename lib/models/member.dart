@@ -71,12 +71,12 @@ class LocalRecord {
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  LocalRecord copyWith({RecordState? state}) => LocalRecord(
+  LocalRecord copyWith({RecordState? state, String? photo}) => LocalRecord(
     id: id,
     state: state ?? this.state,
     owner: owner,
     values: values,
-    photo: photo,
+    photo: photo ?? this.photo,
     problems: problems,
     createdAt: createdAt,
     updatedAt: updatedAt,

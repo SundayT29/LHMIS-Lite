@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,10 @@ import 'theme.dart';
 import 'widgets.dart';
 
 /// Register a newcomer, or edit one still on the phone ([existing]).
+///
+/// What is entered is kept on the phone while typing, so nothing is lost if the
+/// phone closes the app (it may do so while the camera is open). It is kept as
+/// a draft, which is never sent, until the person taps Submit.
 class MemberFormScreen extends StatefulWidget {
   const MemberFormScreen({super.key, this.existing});
 
@@ -20,7 +25,7 @@ class MemberFormScreen extends StatefulWidget {
   State<MemberFormScreen> createState() => _MemberFormScreenState();
 }
 
-class _MemberFormScreenState extends State<MemberFormScreen> {
+class _MemberFormScreenState extends State<MemberFormScreen> with WidgetsBindingObserver {
   late MemberValues _values = widget.existing?.values ?? emptyMember();
   late String? _photo = widget.existing?.photo;
   Map<String, String> _errors = {};
@@ -32,15 +37,83 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
 
   bool get _isNew => widget.existing == null;
 
+  late final String _id = widget.existing?.id ?? const Uuid().v4();
+  late final DateTime _createdAt = widget.existing?.createdAt ?? DateTime.now();
+  Timer? _autosaveTimer;
+  Future<void> _autosaving = Future.value();
+  bool _autosaved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Leaving the app: keep what was typed at once, the phone may close it.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _autosave();
+  }
+
+  LocalRecord _record(RecordState state, String owner) => LocalRecord(
+    id: _id,
+    state: state,
+    owner: owner,
+    values: tidy(_values),
+    photo: _photo,
+    problems: state == RecordState.needsFixing ? widget.existing!.problems : const [],
+    createdAt: _createdAt,
+    updatedAt: DateTime.now(),
+  );
+
+  void _touched() {
+    _changed = true;
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(const Duration(seconds: 1), _autosave);
+  }
+
+  /// Keep what has been entered so far. A submitted record being edited becomes
+  /// a draft meanwhile, so half-finished changes are never sent.
+  Future<void> _autosave({bool evenIfUntouched = false}) {
+    _autosaveTimer?.cancel();
+    if (!mounted || _saving || !(_changed || evenIfUntouched)) return _autosaving;
+    final app = AppScope.read(context);
+    final user = app.user;
+    if (user == null) return _autosaving;
+    final fixing = widget.existing?.state == RecordState.needsFixing;
+    final record = _record(fixing ? RecordState.needsFixing : RecordState.draft, user.email);
+    return _autosaving = _autosaving.then((_) async {
+      try {
+        await app.store.save(record);
+        if (mounted && !_autosaved) setState(() => _autosaved = true);
+      } on Exception {
+        // Not kept this time; the next change tries again, and saving reports problems.
+      }
+    });
+  }
+
+  /// Put the phone back to how it was before this visit.
+  Future<void> _undoAutosave(AppState app) async {
+    _autosaveTimer?.cancel();
+    await _autosaving;
+    if (!_autosaved) return;
+    final existing = widget.existing;
+    await (existing == null ? app.store.remove(_id) : app.store.save(existing));
+    _autosaved = false;
+    await app.reload();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _autosaveTimer?.cancel();
     _scroll.dispose();
     super.dispose();
   }
 
   void _set(String field, Object? value) => setState(() {
     _values = _values.set(field, value);
-    _changed = true;
+    _touched();
     _errors = Map.of(_errors)..remove(field);
   });
 
@@ -49,13 +122,17 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
+    final app = AppScope.read(context);
+    // The phone may close the app while the camera is open: keep the record first.
+    await _autosave(evenIfUntouched: true);
+    await app.photoPickedFor(_id);
     try {
       final taken = await pickPhoto(source);
       if (taken == null) return;
       setState(() {
         _newPhotos.add(taken);
         _photo = taken;
-        _changed = true;
+        _touched();
       });
     } on UnusablePicture {
       _photoProblem('That file cannot be used as a photo. Choose another picture.');
@@ -65,6 +142,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
             ? 'The photo could not be taken. Check the camera permission and try again.'
             : 'The photo could not be opened. Try again, or choose another picture.',
       );
+    } finally {
+      await app.photoPickedFor(null);
+      if (!_changed) await _undoAutosave(app); // no photo and nothing typed: leave no empty draft behind
     }
   }
 
@@ -81,17 +161,10 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       }
     }
     setState(() => _saving = true);
-    final now = DateTime.now();
+    _autosaveTimer?.cancel();
+    await _autosaving;
     final existing = widget.existing;
-    final record = LocalRecord(
-      id: existing?.id ?? const Uuid().v4(),
-      state: state,
-      owner: user.email,
-      values: tidy(_values),
-      photo: _photo,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    );
+    final record = _record(state, user.email);
     try {
       await app.store.save(record);
       // A photo replaced in this visit is no longer needed.
@@ -159,6 +232,8 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
     if (confirmed != true || !mounted) return;
     final app = AppScope.read(context);
     setState(() => _saving = true);
+    _autosaveTimer?.cancel();
+    await _autosaving;
     for (final taken in _newPhotos) {
       await deletePhoto(taken);
     }
@@ -187,6 +262,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       ),
     );
     if (discard != true || !mounted) return;
+    final app = AppScope.read(context);
+    setState(() => _saving = true);
+    await _undoAutosave(app);
     for (final taken in _newPhotos) {
       await deletePhoto(taken);
     }
@@ -287,7 +365,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                         TextButton(
                           onPressed: () => setState(() {
                             _photo = null;
-                            _changed = true;
+                            _touched();
                           }),
                           child: const Text('Remove photo'),
                         ),
@@ -407,27 +485,40 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
               color: Colors.white,
               border: Border(top: BorderSide(color: Brand.stone200)),
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Tooltip(
-                    message: 'Keeps it on the phone. Drafts are never sent.',
-                    child: OutlinedButton(
-                      onPressed: _saving ? null : () => _save(RecordState.draft),
-                      child: const Text('Save as draft'),
-                    ),
+                if (_autosaved) ...[
+                  const Text(
+                    'Kept on this phone as you type. Not sent until you submit.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: Brand.stone500),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Tooltip(
-                    message: 'Checks the record is complete and sends it to the website (now, or when online).',
-                    child: FilledButton.icon(
-                      onPressed: _saving ? null : () => _save(RecordState.ready),
-                      icon: const Icon(Icons.send),
-                      label: const Text('Submit'),
+                  const SizedBox(height: 8),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Tooltip(
+                        message: 'Keeps it on the phone. Drafts are never sent.',
+                        child: OutlinedButton(
+                          onPressed: _saving ? null : () => _save(RecordState.draft),
+                          child: const Text('Save as draft'),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Tooltip(
+                        message: 'Checks the record is complete and sends it to the website (now, or when online).',
+                        child: FilledButton.icon(
+                          onPressed: _saving ? null : () => _save(RecordState.ready),
+                          icon: const Icon(Icons.send),
+                          label: const Text('Submit'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

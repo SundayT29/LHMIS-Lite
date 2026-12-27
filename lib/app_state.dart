@@ -6,11 +6,12 @@ import 'package:flutter/material.dart';
 import 'models/member.dart';
 import 'services/api.dart';
 import 'services/auth.dart';
+import 'services/photos.dart';
 import 'services/store.dart';
 import 'services/sync.dart';
 
 class AppState extends ChangeNotifier {
-  AppState({Api? api, Auth? auth, Store? store}) : api = api ?? Api() {
+  AppState({Api? api, Auth? auth, Store? store, this.lostPhoto = recoverLostPhoto}) : api = api ?? Api() {
     this.auth = auth ?? Auth(this.api);
     this.store = store ?? Store();
   }
@@ -18,6 +19,7 @@ class AppState extends ChangeNotifier {
   final Api api;
   late final Auth auth;
   late final Store store;
+  final Future<String?> Function() lostPhoto;
 
   bool loaded = false;
 
@@ -43,9 +45,40 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     user = await auth.savedUser();
     sessionActive = await auth.hasSession();
+    await restorePhoto();
     await reload();
     loaded = true;
     notifyListeners();
+  }
+
+  /// Note which record the camera or gallery is open for (null when it is closed).
+  Future<void> photoPickedFor(String? recordId) async {
+    try {
+      await store.setPhotoFor(recordId);
+    } on Exception {
+      // Only means a photo could not be restored if the phone closes the app now.
+    }
+  }
+
+  /// If the phone closed the app while a photo was being taken, give the photo
+  /// to the record it was for (kept as a draft before the camera opened).
+  Future<void> restorePhoto() async {
+    try {
+      final id = await store.photoFor();
+      if (id == null) return;
+      await store.setPhotoFor(null);
+      final photo = await lostPhoto();
+      if (photo == null) return;
+      final record = (await store.records()).where((record) => record.id == id).firstOrNull;
+      if (record == null) {
+        await deletePhoto(photo);
+        return;
+      }
+      await store.save(record.copyWith(photo: photo));
+      if (record.photo != null) await deletePhoto(record.photo!);
+    } on Exception {
+      // The record itself is safe; the photo can be taken again.
+    }
   }
 
   Future<void> reload() async {
