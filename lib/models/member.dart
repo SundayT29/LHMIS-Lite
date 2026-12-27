@@ -146,6 +146,7 @@ const Map<String, String> labels = {
   'born_again_year': 'Year born again',
   'spirit_filled': 'Spirit filled',
   'remarks': 'Remarks',
+  'prayer_request': 'Prayer request',
 };
 
 /// Fields a new registration must have, as on the website.
@@ -197,6 +198,7 @@ MemberValues emptyMember([DateTime? today]) => MemberValues({
   'born_again_year': null,
   'spirit_filled': false,
   'remarks': null,
+  'prayer_request': null,
   'profile_picture_link': null,
 });
 

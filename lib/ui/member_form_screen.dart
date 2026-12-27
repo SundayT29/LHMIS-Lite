@@ -201,16 +201,19 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
 
     LabeledTextField text(
       String field, {
+      String? label,
+      String? hint,
       String? placeholder,
       TextInputType? keyboard,
       TextCapitalization capitalization = TextCapitalization.none,
       bool multiline = false,
     }) => LabeledTextField(
-      label: labels[field]!,
+      label: label ?? labels[field]!,
       value: _values.text(field),
       onChanged: (value) => _set(field, value),
       required: requiredFields.contains(field),
       error: _errors[field],
+      hint: hint,
       placeholder: placeholder,
       keyboardType: keyboard,
       capitalization: capitalization,
@@ -367,6 +370,19 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                   onChanged: (on) => _set('spirit_filled', on),
                 ),
                 text('remarks', multiline: true),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SectionCard(
+              title: labels['prayer_request']!,
+              children: [
+                text(
+                  'prayer_request',
+                  label: 'Anything we can pray about?',
+                  hint: 'Optional',
+                  capitalization: TextCapitalization.sentences,
+                  multiline: true,
+                ),
               ],
             ),
             if (existing != null) ...[

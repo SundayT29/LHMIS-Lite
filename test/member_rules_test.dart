@@ -42,6 +42,13 @@ void main() {
       expect(problemsForReady(complete(), reference, today), isEmpty);
     });
 
+    test('does not need a prayer request, and sends one when given', () {
+      expect(tidy(complete())['prayer_request'], isNull);
+      final asked = complete().set('prayer_request', ' Healing for her mother ');
+      expect(problemsForReady(asked, reference, today), isEmpty);
+      expect(tidy(asked)['prayer_request'], 'Healing for her mother');
+    });
+
     test('needs the same fields as the website', () {
       final problems = problemsForReady(emptyMember(today), reference, today);
       expect(
